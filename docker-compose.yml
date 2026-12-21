@@ -1,0 +1,20 @@
+# Usage :  PROJECT_PATH=/chemin/vers/mon/projet docker compose up --build
+# Puis ouvrir http://127.0.0.1:8765/?token=<REPO_AGENT_TOKEN>
+services:
+  repo-agent:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?définissez ANTHROPIC_API_KEY}
+      REPO_AGENT_TOKEN: ${REPO_AGENT_TOKEN:?définissez REPO_AGENT_TOKEN}
+    volumes:
+      - ${PROJECT_PATH:-.}:/workspace:ro   # lecture seule : l'agent ne peut rien modifier
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/app/.repo_agent
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
